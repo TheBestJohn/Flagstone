@@ -17,6 +17,8 @@ Flagstone is those things, done once and tested, on Postgres:
   keeps itself: scoped to a tenant, inherited only where you say, and checked by `#[requires]`
   before the function's body runs.
 - **An audit log**, plus background jobs and events written in the same transaction as each change.
+- **OpenTelemetry**, with the `otel` feature: a span and a duration metric for each request,
+  continuing the caller's trace, and your logs, sent to a collector over OTLP.
 
 Use it as a library inside your own server, or run it on its own and call its REST API.
 

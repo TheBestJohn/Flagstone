@@ -60,6 +60,7 @@
 //! | Feature | Adds |
 //! | --- | --- |
 //! | `accounts` | Flagstone's own accounts: sign-up and sign-in with a password, invites, confirming emails and resetting passwords. Without it the build has no password sign-in, and `accounts.enabled = true` stops Flagstone at start-up, so a config can't add one beside your identity providers |
+//! | `otel` | The `telemetry` module, which sets up `tracing` and sends traces, logs and HTTP request metrics to an OpenTelemetry collector over OTLP, when the standard `OTEL_*` variables name one |
 //! | `passkeys` | Passkeys for those accounts. Turns on `accounts` |
 //! | `smtp` | `SmtpMailer`, which sends the accounts' emails through `[smtp]`. Turns on `accounts` |
 //! | `testing` | Helpers for your app's tests that can make a session for anyone: `[dev-dependencies]` only |
@@ -113,6 +114,8 @@ pub mod schema;
 pub mod search;
 pub mod sharing;
 pub mod teams;
+#[cfg(feature = "otel")]
+pub mod telemetry;
 #[cfg(feature = "testing")]
 pub mod testing;
 mod timestamps;

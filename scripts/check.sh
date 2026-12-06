@@ -10,6 +10,7 @@ cargo check --locked -p flagstone --features accounts
 cargo check --locked -p flagstone --features smtp
 cargo check --locked -p flagstone-server --no-default-features
 cargo check --locked -p flagstone --features passkeys
+cargo check --locked -p flagstone --features otel
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 RUSTDOCFLAGS="${RUSTDOCFLAGS:+$RUSTDOCFLAGS }-D warnings" cargo doc --locked -p flagstone -p flagstone-macros --all-features --no-deps
 # As docs.rs builds it, with no features.

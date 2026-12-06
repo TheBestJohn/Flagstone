@@ -19,6 +19,20 @@ accounts = ["dep:argon2"]
 passkeys = ["accounts", "dep:webauthn-rs", "dep:crypto-glue"]
 # A mailer that sends through an SMTP server, for Flagstone's own accounts.
 smtp = ["accounts", "dep:lettre"]
+# OpenTelemetry: traces, logs and HTTP metrics over OTLP, and the `telemetry` module that sets
+# up `tracing` for an app. Off by default.
+otel = [
+    "dep:opentelemetry",
+    "dep:opentelemetry_sdk",
+    "dep:opentelemetry-otlp",
+    "dep:opentelemetry-http",
+    "dep:opentelemetry-appender-tracing",
+    "dep:tracing-opentelemetry",
+    "dep:tracing-subscriber",
+    "dep:tower",
+    "dep:reqwest-otlp",
+    "dep:rustls",
+]
 
 [[test]]
 name = "testing"
@@ -42,6 +56,16 @@ flagstone-macros = { path = "../flagstone-macros" }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 getrandom = "0.3"
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls", "hostname"], optional = true }
+opentelemetry = { version = "0.33.1", default-features = false, features = ["trace", "logs", "metrics"], optional = true }
+opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace", "logs", "metrics"], optional = true }
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["http-proto", "reqwest-blocking-client", "trace", "logs", "metrics"], optional = true }
+# The exporter's HTTP client, with TLS through the same rustls provider (ring) as the rest:
+# its own would add aws-lc-rs, and with two, rustls can't pick a default.
+reqwest-otlp = { package = "reqwest", version = "0.13", default-features = false, features = ["blocking", "rustls-no-provider"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"], optional = true }
+opentelemetry-http = { version = "0.33.1", default-features = false, optional = true }
+opentelemetry-appender-tracing = { version = "0.33.1", optional = true }
+tracing-opentelemetry = { version = "0.34.0", default-features = false, optional = true }
 openidconnect = "4.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -51,8 +75,10 @@ subtle = "2"
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
 toml = "0.8"
+tower = { version = "0.5", default-features = false, optional = true }
 tower-http = { version = "0.6", features = ["cors", "trace", "limit"] }
 tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "ansi", "env-filter", "registry", "tracing-log"], optional = true }
 url = { version = "2", features = ["serde"] }
 uuid = { version = "1", features = ["v4", "v7", "serde"] }
 webauthn-rs = { version = "0.6", features = ["danger-allow-state-serialisation", "conditional-ui"], optional = true }
