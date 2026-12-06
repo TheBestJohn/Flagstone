@@ -3,7 +3,7 @@
 //! [`Builder`](crate::Builder). Secrets never go in the file: each one is named as an
 //! environment variable.
 //!
-//! [`examples/flagstone.toml`](https://github.com/TheBestJohn/flagstone/blob/main/crates/flagstone/examples/flagstone.toml)
+//! [`examples/flagstone.toml`](https://github.com/TheBestJohn/Flagstone/blob/main/crates/flagstone/examples/flagstone.toml)
 //! has every section.
 //!
 //! | Section | Holds |

@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/TheBestJohn/flagstone"
+repository = "https://github.com/TheBestJohn/Flagstone"
 publish = false
 
 # The tests make an RSA key for their stand-in identity provider; unoptimised, that's slow.
