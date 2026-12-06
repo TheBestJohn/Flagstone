@@ -283,7 +283,7 @@ impl<S, F: Filter<S>> Filter<S> for Asked<F> {
 }
 
 /// What's sent: what `FLAGSTONE_OTEL_FILTER` (or the app's default) lets through, and each
-/// request's span. Never what the exporters' own HTTP clients log, as sending that would make more
+/// request's and each job's span. Never what the exporters' own HTTP clients log, as sending that would make more
 /// of it, forever.
 fn sent<S>(default_filter: &str) -> impl Filter<S> + use<S>
 where
@@ -295,6 +295,11 @@ where
         .unwrap_or_else(|| default_filter.to_string());
     let filter = EnvFilter::new(filter).add_directive(
         "flagstone::http=info"
+            .parse()
+            .expect("a directive that parses"),
+    );
+    let filter = filter.add_directive(
+        "flagstone::jobs=info"
             .parse()
             .expect("a directive that parses"),
     );

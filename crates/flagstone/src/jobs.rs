@@ -56,6 +56,7 @@ use sqlx::{PgConnection, PgPool};
 use tokio::sync::watch;
 use tokio::task::JoinSet;
 use tokio::time::Instant;
+use tracing::Instrument as _;
 use uuid::Uuid;
 
 use crate::Flagstone;
@@ -458,6 +459,22 @@ impl Workers {
         let Some(job) = self.claim(lease).await? else {
             return Ok(false);
         };
+        // One span for each go at a job: what it logs and the requests it makes are one trace.
+        let span = tracing::info_span!(
+            "job",
+            // "job:email" is named "job email", "every:check" "every check", "on:reindex" "on reindex".
+            otel.name = %job.kind.replacen(':', " ", 1),
+            otel.kind = "consumer",
+            otel.status_code = tracing::field::Empty,
+            job.kind = %job.kind,
+            job.id = %job.id,
+            job.attempt = job.attempts,
+        );
+        self.finish(job, lease, started).instrument(span).await
+    }
+
+    /// Runs a claimed job, then deletes it, or records how it failed.
+    async fn finish(&self, job: Claimed, lease: Uuid, started: Instant) -> ApiResult<bool> {
         let (id, kind) = (job.id, job.kind.clone());
         let error = if job.attempts > job.max_attempts {
             // It never said how its last go went.
@@ -480,6 +497,7 @@ impl Workers {
                 .await?;
             return Ok(true);
         };
+        tracing::Span::current().record("otel.status_code", "ERROR");
         tracing::warn!(%id, kind, attempt = job.attempts, error, "a job failed");
         self.failed(&job, lease, &error).await?;
         Ok(true)
