@@ -1,0 +1,32 @@
+[package]
+name = "flagstone-server"
+description = "The flagstone command: runs Flagstone as a server from a config file, and administers it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "flagstone"
+path = "src/main.rs"
+
+[features]
+default = ["accounts"]
+# Flagstone's own accounts, with passkeys and email through SMTP, for deployments without an
+# identity provider. On by default; build with --no-default-features for a deployment that signs
+# in only through providers, so that no config can turn password sign-in on beside them.
+accounts = ["flagstone/accounts", "flagstone/passkeys", "flagstone/smtp"]
+
+[dependencies]
+jiff = { version = "1.1", default-features = false, features = ["std", "serde"] }
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+flagstone = { path = "../flagstone" }
+serde_json = "1"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "uuid"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["trace"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = "1"

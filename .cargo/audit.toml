@@ -1,0 +1,12 @@
+# Settings for `cargo audit`, run by scripts/check.sh.
+
+[advisories]
+ignore = [
+    # RUSTSEC-2023-0071, the Marvin attack on `rsa` 0.9: timing can leak an RSA private key while
+    # it decrypts or signs. `rsa` 0.9 comes from `openidconnect` 4.1, the latest release, which
+    # uses it to check ID token signatures with a provider's public key. Flagstone holds no RSA
+    # private key and never decrypts or signs with one. (`openidconnect`'s
+    # CoreRsaPrivateSigningKey, for providers issuing tokens, is unused.) Remove this once
+    # `openidconnect` moves to `rsa` 0.10.
+    "RUSTSEC-2023-0071",
+]

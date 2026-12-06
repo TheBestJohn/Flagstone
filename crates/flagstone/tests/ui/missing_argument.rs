@@ -1,0 +1,10 @@
+use flagstone::permissions::requires;
+use flagstone::{ApiResult, Flagstone, Principal};
+include!("common.rs");
+
+#[requires(permission = Deploy, principal = p, authorizer = fs)]
+async fn deploy(fs: &Flagstone, p: &Principal, env: &Environment) -> ApiResult<()> {
+    Ok(())
+}
+
+fn main() {}

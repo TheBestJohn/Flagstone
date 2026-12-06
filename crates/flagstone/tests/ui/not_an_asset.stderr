@@ -1,0 +1,16 @@
+error[E0277]: the trait bound `Environment: Asset` is not satisfied
+ --> tests/ui/not_an_asset.rs:5:54
+  |
+5 | #[permission(name = "environment.deploy", resource = Environment)]
+  |                                                      ^^^^^^^^^^^ unsatisfied trait bound
+  |
+help: the trait `Asset` is not implemented for `Environment`
+ --> tests/ui/not_an_asset.rs:3:1
+  |
+3 | pub struct Environment;
+  | ^^^^^^^^^^^^^^^^^^^^^^
+help: the trait `Asset` is implemented for `Tenant`
+ --> src/permissions.rs
+  |
+  | impl Asset for Tenant {
+  | ^^^^^^^^^^^^^^^^^^^^^

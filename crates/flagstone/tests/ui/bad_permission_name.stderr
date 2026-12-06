@@ -1,0 +1,5 @@
+error: use a namespaced id such as "document.edit": a-z, 0-9 and _, joined by dots
+ --> tests/ui/bad_permission_name.rs:3:21
+  |
+3 | #[permission(name = "deploy", resource = "environment")]
+  |                     ^^^^^^^^

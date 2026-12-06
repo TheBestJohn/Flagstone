@@ -1,0 +1,16 @@
+error[E0425]: cannot find value `Deplyo` in this scope
+ --> tests/ui/misspelt_permission.rs:5:25
+  |
+5 | #[requires(permission = Deplyo, principal = p, resource = env, authorizer = fs)]
+  |                         ^^^^^^
+  |
+ ::: tests/ui/common.rs
+  |
+  | pub struct Deploy;
+  | ------------------ similarly named unit struct `Deploy` defined here
+  |
+help: a unit struct with a similar name exists
+  |
+5 - #[requires(permission = Deplyo, principal = p, resource = env, authorizer = fs)]
+5 + #[requires(permission = Deploy, principal = p, resource = env, authorizer = fs)]
+  |

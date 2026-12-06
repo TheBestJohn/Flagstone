@@ -1,0 +1,5 @@
+error: the tenant is either a field or #[asset(tenant = "...")], not both
+ --> tests/ui/two_tenants.rs:4:40
+  |
+4 | #[asset(type = "environment", tenant = "default")]
+  |                                        ^^^^^^^^^

@@ -1,0 +1,5 @@
+error: #[requires] goes on an async fn: the check is async
+ --> tests/ui/not_async.rs:6:1
+  |
+6 | fn deploy(fs: &Flagstone, p: &Principal, env: &Environment) -> ApiResult<()> {
+  | ^^

@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+members = ["crates/flagstone", "crates/flagstone-macros", "crates/flagstone-server", "fixtures/renamed-dependency"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/TheBestJohn/flagstone"
+publish = false
+
+# The tests make an RSA key for their stand-in identity provider; unoptimised, that's slow.
+[profile.dev.package.num-bigint-dig]
+opt-level = 3
+[profile.dev.package.rsa]
+opt-level = 3

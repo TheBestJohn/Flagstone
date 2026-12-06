@@ -1,0 +1,67 @@
+[package]
+name = "flagstone"
+description = "Sign-in and access-controlled collections for axum apps: mount it in your server, or run flagstone-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+# For apps' tests only: it can make a session for anyone.
+testing = []
+# Flagstone's own accounts: passwords, invites and confirming emails, for apps without an
+# identity provider. Off by default. A build without it has no password sign-in at all, so no
+# config can turn one on beside a provider.
+accounts = ["dep:argon2"]
+# Passkeys for Flagstone's own accounts (see `accounts`).
+passkeys = ["accounts", "dep:webauthn-rs", "dep:crypto-glue"]
+# A mailer that sends through an SMTP server, for Flagstone's own accounts.
+smtp = ["accounts", "dep:lettre"]
+
+[[test]]
+name = "testing"
+required-features = ["testing"]
+
+[[test]]
+name = "accounts"
+required-features = ["accounts"]
+
+[dependencies]
+jiff-sqlx = { version = "1", features = ["postgres", "serde"] }
+jiff = { version = "1.1", default-features = false, features = ["std", "serde"] }
+anyhow = "1"
+argon2 = { version = "0.5", optional = true }
+axum = { version = "0.8", features = ["macros"] }
+base64 = "0.22"
+# Security floors also apply to downstream apps with an older lockfile.
+curve25519-dalek = { version = "5.1", default-features = false }
+crypto-glue = { version = "0.2.3", default-features = false, optional = true }
+flagstone-macros = { path = "../flagstone-macros" }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+getrandom = "0.3"
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls", "hostname"], optional = true }
+openidconnect = "4.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "json", "migrate", "macros"] }
+subtle = "2"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+toml = "0.8"
+tower-http = { version = "0.6", features = ["cors", "trace", "limit"] }
+tracing = "0.1"
+url = { version = "2", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+webauthn-rs = { version = "0.6", features = ["danger-allow-state-serialisation", "conditional-ui"], optional = true }
+
+[dev-dependencies]
+jsonwebtoken = "9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "cookies"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+rsa = { version = "0.9", features = ["pem"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+trybuild = "1"
+

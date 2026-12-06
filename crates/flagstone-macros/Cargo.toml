@@ -1,0 +1,18 @@
+[package]
+name = "flagstone-macros"
+description = "The macros for Flagstone's permissions: #[derive(Resource)], #[permission] and #[requires]. Use them through the flagstone crate."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro-crate = "3"
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }

@@ -1,0 +1,5 @@
+error: mark the field that holds its id with #[asset(id)]
+ --> tests/ui/missing_id.rs:5:12
+  |
+5 | pub struct Environment {
+  |            ^^^^^^^^^^^

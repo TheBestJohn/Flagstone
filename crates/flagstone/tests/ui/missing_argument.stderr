@@ -1,0 +1,7 @@
+error: #[requires] needs resource = ...
+ --> tests/ui/missing_argument.rs:5:1
+  |
+5 | #[requires(permission = Deploy, principal = p, authorizer = fs)]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the attribute macro `requires` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,5 @@
+error: `actor` isn't an argument of this function
+ --> tests/ui/unknown_argument.rs:5:45
+  |
+5 | #[requires(permission = Deploy, principal = actor, resource = env, authorizer = fs)]
+  |                                             ^^^^^

@@ -1,0 +1,12 @@
+[package]
+name = "flagstone-fixture-renamed"
+description = "Checks that Flagstone's macros work when an application renames the dependency, or reaches it through a re-export"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+# Renamed, as an application might.
+auth_store = { package = "flagstone", path = "../../crates/flagstone" }

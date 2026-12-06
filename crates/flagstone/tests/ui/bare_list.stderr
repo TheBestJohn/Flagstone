@@ -1,0 +1,5 @@
+error: for several permissions, say how they combine: all(A, B) or any(A, B)
+ --> tests/ui/bare_list.rs:5:25
+  |
+5 | #[requires(permission = [Deploy, Deploy], principal = p, resource = env, authorizer = fs)]
+  |                         ^^^^^^^^^^^^^^^^

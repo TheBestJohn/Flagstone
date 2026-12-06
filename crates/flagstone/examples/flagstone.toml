@@ -1,0 +1,120 @@
+# An example Flagstone config: slide decks and documents, with sign-in through an
+# OIDC provider. Check it with `flagstone --config examples/flagstone.toml check-config`.
+
+[server]
+listen = "127.0.0.1:8090"
+public_url = "http://127.0.0.1:8090"
+# Browser apps that call the API directly (CORS).
+cors_origins = ["http://127.0.0.1:5173"]
+
+[database]
+url_env = "FLAGSTONE_DATABASE_URL"
+
+[auth]
+session_ttl = "12h"
+# Where sign-ins may return to.
+allowed_redirects = ["http://127.0.0.1:5173/"]
+admins = ["admin@example.com"]
+admin_groups = ["flagstone-admins"]
+
+# Where the files in `files` fields are kept.
+[files]
+dir = "./files"
+max_file_bytes = 52428800
+
+# Who may make teams, besides Flagstone admins.
+[teams]
+create = ["group:staff"]
+# Limits on Flagstone's own routes. Behind a proxy, set server.trust_proxy too.
+[limits]
+sign_in = { count = 30, per = "1m" }
+requests = { count = 600, per = "1m" }
+
+# How `searchable` fields are searched: a Postgres text search configuration.
+[search]
+language = "english"
+
+[[oidc]]
+id = "main"
+issuer = "https://id.example.com"
+client_id = "flagstone"
+client_secret_env = "FLAGSTONE_OIDC_SECRET"
+scopes = ["openid", "email", "profile"]
+# Zitadel puts project roles in this claim, as an object keyed by role name.
+groups_claim = "urn:zitadel:iam:org:project:roles"
+
+# Flagstone's own accounts, with a password or passkey. They need Flagstone built with the accounts
+# feature, which flagstone-server has unless it's built with --no-default-features; without it,
+# enabled = true is an error.
+# On by default when there are no [[oidc]] providers, and here beside one.
+[accounts]
+enabled = true
+# open, invite (the default) or approval.
+sign_up = "invite"
+min_password_length = 12
+# Concurrent password hashes/checks; excess requests receive 503.
+password_workers = 4
+# Your app's pages that links in emails open, given ?token=.
+verify_url = "http://127.0.0.1:5173/verify"
+reset_url = "http://127.0.0.1:5173/reset"
+invite_url = "http://127.0.0.1:5173/join"
+
+# Passkeys (the server's accounts feature includes them).
+[accounts.passkeys]
+origins = ["http://127.0.0.1:5173"]
+rp_name = "Example"
+
+# Sends the accounts' emails: confirming addresses, password resets and invites.
+[smtp]
+host = "smtp.example.com"
+tls = "starttls"
+username = "flagstone"
+password_env = "FLAGSTONE_SMTP_PASSWORD"
+from = "Example <no-reply@example.com>"
+
+[collections.decks]
+description = "Slide decks"
+# Everyone signed in may know decks exist (name and description only), and gets 403 rather than
+# 404 from them. Without this, a collection someone has no part in isn't there for them.
+discoverable = true
+[collections.decks.fields]
+title = { type = "string", required = true, max_length = 200 }
+slug = { type = "string", unique = true, max_length = 80 }
+status = { type = "enum", values = ["draft", "issued", "withdrawn"] }
+theme = { type = "enum", values = ["light", "dark"] }
+tags = { type = "array", items = "string", max_items = 20 }
+source = { type = "text" }
+presented_at = { type = "datetime", indexed = true }
+[collections.decks.access]
+read = ["group:staff"]
+write = ["group:presenters"]
+admin = ["group:flagstone-admins"]
+create = ["group:presenters"]
+
+[collections.documents]
+description = "Reports and specifications, kept as Markdown with document-control frontmatter"
+[collections.documents.fields]
+doc_id = { type = "string", required = true, unique = true }
+title = { type = "string", required = true }
+revision = { type = "string", required = true }
+classification = { type = "enum", values = ["public", "internal", "confidential"] }
+body = { type = "text", required = true, searchable = true }
+figures = { type = "files", max_items = 200 }
+folder = { type = "uuid" }
+[collections.documents.access]
+read = ["group:staff"]
+create = ["authenticated"]
+# What a grant can allow beside its role, for your own handlers to check.
+permissions = ["release"]
+
+# A role on a folder is also a role on the documents in it, up to editor.
+[collections.documents.access.parents]
+folder = { collection = "folders", max_role = "editor", permissions = ["release"] }
+
+[collections.folders.fields]
+name = { type = "string", required = true }
+[collections.folders.access]
+create = ["authenticated"]
+# Whoever makes a folder gets an owner grant on it, which can be removed. The default is "owner".
+creator = "grant"
+permissions = ["release"]
